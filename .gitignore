@@ -17,15 +17,12 @@ ENV/
 .DS_Store
 
 # Banco de dados
-*.db
-*.sqlite
-*.sqlite3
+
 
 # Uploads
 app/static/uploads/
 
 # Flask
-instance/
 .webassets-cache
 
 # Logs
