@@ -1,0 +1,57 @@
+{% extends "admin_base.html" %}
+
+{% block titulo %}Editar Curso - Admin{% endblock %}
+
+{% block admin_content %}
+        <div class="page-header">
+            <h1>Editar Curso</h1>
+            <p>{{ curso.titulo }}</p>
+        </div>
+
+        <form method="POST" class="form-admin">
+            <div class="form-group">
+                <label for="titulo">Título do Curso *</label>
+                <input type="text" id="titulo" name="titulo" required class="form-control"
+                       value="{{ curso.titulo }}">
+            </div>
+
+            <div class="form-group">
+                <label for="descricao">Descrição *</label>
+                <textarea id="descricao" name="descricao" required class="form-control" rows="5">{{ curso.descricao }}</textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="categoria">Categoria *</label>
+                    <input type="text" id="categoria" name="categoria" required class="form-control"
+                           value="{{ curso.categoria }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="nivel">Nível *</label>
+                    <select id="nivel" name="nivel" class="form-control">
+                        <option value="iniciante" {% if curso.nivel == 'iniciante' %}selected{% endif %}>Iniciante</option>
+                        <option value="intermediario" {% if curso.nivel == 'intermediario' %}selected{% endif %}>Intermediário</option>
+                        <option value="avancado" {% if curso.nivel == 'avancado' %}selected{% endif %}>Avançado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="duracao_horas">Duração (horas) *</label>
+                <input type="number" id="duracao_horas" name="duracao_horas" required 
+                       class="form-control" min="1" value="{{ curso.duracao_horas }}">
+            </div>
+
+            <div class="form-group checkbox">
+                <input type="checkbox" id="ativo" name="ativo" {% if curso.ativo %}checked{% endif %}>
+                <label for="ativo">Curso Ativo</label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                <a href="{{ url_for('admin.gerenciar_aulas', curso_id=curso.id) }}" class="btn btn-secondary">Gerenciar Aulas</a>
+                <a href="{{ url_for('admin.listar_cursos') }}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+{% endblock %}

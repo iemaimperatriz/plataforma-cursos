@@ -1,0 +1,624 @@
+{% extends "base.html" %}
+
+{% block titulo %}Aulas - {{ curso.titulo }}{% endblock %}
+
+{% block conteudo %}
+<div class="container-full">
+    <div class="aulas-layout">
+        <!-- Sidebar com Lista de Aulas -->
+        <aside class="aulas-sidebar">
+            <div class="sidebar-header">
+                <h3>{{ curso.titulo }}</h3>
+                <div class="progresso-bar">
+                    <div class="progresso" style="width: {{ inscricao.progresso }}%"></div>
+                </div>
+                <span class="progresso-texto">{{ inscricao.progresso }}% completo</span>
+            </div>
+
+            <div class="aulas-lista">
+                <h4>Aulas</h4>
+                {% if curso.aulas %}
+                    {% for aula in curso.aulas %}
+                        <div class="aula-item {% if aula_selecionada and aula.id == aula_selecionada.id %}ativa{% endif %} {% if aula.id in aulas_concluidas_ids %}concluida{% endif %}"
+                             onclick="carregarAula({{ aula.id }})">
+                            <span class="aula-numero">{{ aula.ordem }}</span>
+                            <span class="aula-titulo">{{ aula.titulo }}</span>
+                            <span class="aula-check"><i class="fas fa-check"></i></span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>Nenhuma aula disponível ainda.</p>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('public.meus_cursos') }}" class="btn btn-outline btn-full">Voltar aos Cursos</a>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="aulas-main">
+            {% if aula_selecionada %}
+                <div class="aula-container">
+                    <div class="aula-header">
+                        <h1 id="aula-titulo">{{ aula_selecionada.titulo }}</h1>
+                        <span class="aula-numero-grande">Aula {{ aula_selecionada.ordem }} de {{ curso.total_aulas }}</span>
+                    </div>
+
+                    {% if aula_selecionada.video_url %}
+                        <div class="video-container">
+                            <div class="video-embed">
+                                <iframe width="100%" height="120" 
+                                        src="{{ aula_selecionada.video_url }}" 
+                                        frameborder="0" 
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                        allowfullscreen>
+                                </iframe>
+                            </div>
+                        </div>
+                        
+                        <div class="video-actions">
+                            <button onclick="marcarAulaCompleta()" class="btn btn-success" title="Marcar aula como concluída">
+                                <i class="fas fa-check"></i> Marcar Concluída
+                            </button>
+                            <button onclick="desmarcarAula()" class="btn btn-outline" id="btn-desmarcar" style="display: none;">
+                                <i class="fas fa-times"></i> Desmarcar como Concluída
+                            </button>
+                        </div>
+                    {% endif %}
+
+                    <div class="aula-conteudo" id="aula-conteudo">
+                        {{ aula_selecionada.conteudo_html|safe }}
+                    </div>
+
+                    <div class="aula-status" id="aula-status" style="display: none; margin-bottom: 20px; padding: 15px; background-color: #e8f5e9; border-left: 4px solid #4caf50; border-radius: 4px;">
+                        <p style="margin: 0; color: #2e7d32; font-weight: 500;">
+                            <i class="fas fa-check-circle"></i> Aula marcada como concluída
+                        </p>
+                    </div>
+
+                    <div class="aula-footer">
+                        {% if aula_selecionada.ordem > 1 %}
+                            <button onclick="aularAnterior()" class="btn btn-outline">← Aula Anterior</button>
+                        {% endif %}
+                        
+                        {% if aula_selecionada.ordem < curso.total_aulas %}
+                            <button onclick="proximaAula()" class="btn btn-primary">Próxima Aula →</button>
+                        {% else %}
+                            <button onclick="completarCurso()" class="btn btn-success"><i class="fas fa-check"></i> Marcar Como Completo</button>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="mensagem-vazia">
+                    <p>Nenhuma aula disponível.</p>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<script>
+const aulas = [
+    {% for aula in curso.aulas %}
+        { id: {{ aula.id }}, numero: {{ aula.ordem }}, titulo: "{{ aula.titulo }}" },
+    {% endfor %}
+];
+
+let aulaAtualIndex = {{ aula_selecionada.ordem - 1 if aula_selecionada else 0 }};
+
+function carregarAula(aulaId) {
+    const aula = aulas.find(a => a.id === aulaId);
+    if (!aula) return;
+
+    fetch(`/api/aula/${aulaId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('aula-titulo').textContent = data.titulo;
+            document.getElementById('aula-conteudo').innerHTML = data.conteudo_html;
+            aulaAtualIndex = data.ordem - 1;
+            
+            // Atualizar vídeo
+            const videoEmbed = document.querySelector('.video-embed');
+            if (videoEmbed && data.video_url) {
+                videoEmbed.innerHTML = `<iframe width="100%" height="120" 
+                                                src="${data.video_url}" 
+                                                frameborder="0" 
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                                allowfullscreen>
+                                        </iframe>`;
+            }
+            
+            // Atualizar progresso na sidebar
+            if (data.progresso !== undefined) {
+                const progressoBar = document.querySelector('.progresso');
+                const progressoTexto = document.querySelector('.progresso-texto');
+                
+                progressoBar.style.width = data.progresso + '%';
+                progressoTexto.textContent = data.progresso + '% completo';
+            }
+            
+            // Mostrar notificação se certificado foi gerado
+            if (data.certificado_gerado) {
+                mostrarNotificacaoCertificado(data.numero_certificado);
+            }
+            
+            // Atualizar item ativo na sidebar
+            document.querySelectorAll('.aula-item').forEach((item, index) => {
+                item.classList.remove('ativa');
+                if (index === aulaAtualIndex) {
+                    item.classList.add('ativa');
+                }
+                
+                // Mostrar/esconder checkmark baseado no status de conclusão
+                const check = item.querySelector('.aula-check');
+                if (check) {
+                    if (index === aulaAtualIndex && data.concluida) {
+                        check.style.opacity = '1';
+                    }
+                }
+                
+                // Adicionar/remover classe concluida baseado no status
+                if (index === aulaAtualIndex && data.concluida) {
+                    item.classList.add('concluida');
+                } else if (index === aulaAtualIndex) {
+                    item.classList.remove('concluida');
+                }
+            });
+            
+            // Mostrar/esconder status de conclusão
+            const aulaStatus = document.getElementById('aula-status');
+            if (aulaStatus) {
+                if (data.concluida) {
+                    aulaStatus.style.display = 'block';
+                } else {
+                    aulaStatus.style.display = 'none';
+                }
+            }
+            
+            // Alternar botões de ação baseado no status
+            const btnMarcar = document.querySelector('.video-actions .btn-success');
+            const btnDesmarcar = document.getElementById('btn-desmarcar');
+            if (btnMarcar && btnDesmarcar) {
+                if (data.concluida) {
+                    btnMarcar.style.display = 'none';
+                    btnDesmarcar.style.display = 'inline-block';
+                } else {
+                    btnMarcar.style.display = 'inline-block';
+                    btnDesmarcar.style.display = 'none';
+                }
+            }
+            
+            // Reinicializar player de vídeo
+            setTimeout(() => {
+                if (window.YT) {
+                    inicializarYouTubePlayer();
+                }
+            }, 500);
+        })
+        .catch(error => console.error('Erro:', error));
+}
+
+function mostrarNotificacaoCertificado(numeroCertificado) {
+    // Criar elemento de notificação
+    const notificacao = document.createElement('div');
+    notificacao.className = 'notificacao-certificado';
+    notificacao.innerHTML = `
+        <div class="notificacao-conteudo">
+            <div class="notificacao-icon"><i class="fas fa-trophy"></i></div>
+            <div class="notificacao-texto">
+                <h3>Parabéns! Certificado Obtido!</h3>
+                <p>Você completou com sucesso este curso.</p>
+                <p style="font-size: 0.9em; margin-top: 10px;">Número: ${numeroCertificado}</p>
+                <div style="margin-top: 15px;">
+                    <a href="/certificados" class="btn btn-primary btn-small">Ver Certificados</a>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(notificacao);
+    
+    // Remover notificação após 10 segundos
+    setTimeout(() => {
+        notificacao.classList.add('desaparecendo');
+        setTimeout(() => notificacao.remove(), 500);
+    }, 10000);
+}
+
+function proximaAula() {
+    if (aulaAtualIndex < aulas.length - 1) {
+        carregarAula(aulas[aulaAtualIndex + 1].id);
+        window.scrollTo(0, 0);
+    }
+}
+
+function aulaAnterior() {
+    if (aulaAtualIndex > 0) {
+        carregarAula(aulas[aulaAtualIndex - 1].id);
+        window.scrollTo(0, 0);
+    }
+}
+
+function marcarAulaCompleta() {
+    const aulaId = aulas[aulaAtualIndex].id;
+    
+    console.log('🔵 Iniciando marcação de aula como completa. Aula ID:', aulaId);
+    
+    fetch(`/api/aula/${aulaId}/concluir`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        console.log('📨 Resposta recebida. Status:', response.status);
+        return response.json();
+    })
+    .then(data => {
+        console.log('✅ Dados retornados:', data);
+        
+        if (data.sucesso) {
+            console.log('✔️ Aula marcada com sucesso no banco!');
+            
+            // Atualizar progresso
+            const progressoBar = document.querySelector('.progresso');
+            const progressoTexto = document.querySelector('.progresso-texto');
+            progressoBar.style.width = data.progresso + '%';
+            progressoTexto.textContent = data.progresso + '% completo';
+            
+            // Adicionar classe de aula concluída
+            const aulaItem = document.querySelectorAll('.aula-item')[aulaAtualIndex];
+            aulaItem.classList.add('concluida');
+            
+            // Mostrar checkmark para aula concluída
+            const check = aulaItem.querySelector('.aula-check');
+            if (check) {
+                check.style.opacity = '1';
+            }
+            
+            // Mostrar status de conclusão
+            const aulaStatus = document.getElementById('aula-status');
+            if (aulaStatus) {
+                aulaStatus.style.display = 'block';
+            }
+            
+            // Alternar botões de ação
+            const btnMarcar = document.querySelector('.video-actions .btn-success');
+            const btnDesmarcar = document.getElementById('btn-desmarcar');
+            if (btnMarcar && btnDesmarcar) {
+                btnMarcar.style.display = 'none';
+                btnDesmarcar.style.display = 'inline-block';
+            }
+            
+            // Mostrar notificação se certificado foi gerado
+            if (data.certificado_gerado) {
+                console.log('🏆 Certificado gerado!');
+                mostrarNotificacaoCertificado(data.numero_certificado);
+            }
+        }
+    })
+    .catch(error => {
+        console.error('❌ Erro ao marcar aula como completa:', error);
+        alert('Erro ao marcar aula como completa. Verifique o console para mais detalhes.');
+    });
+}
+
+function desmarcarAula() {
+    const aulaId = aulas[aulaAtualIndex].id;
+    
+    if (!confirm('Deseja desmarcar esta aula como concluída?')) {
+        return;
+    }
+    
+    fetch(`/api/aula/${aulaId}/desmarcar`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.sucesso) {
+            // Atualizar progresso
+            const progressoBar = document.querySelector('.progresso');
+            const progressoTexto = document.querySelector('.progresso-texto');
+            progressoBar.style.width = data.progresso + '%';
+            progressoTexto.textContent = data.progresso + '% completo';
+            
+            // Remover classe de aula concluída
+            const aulaItem = document.querySelectorAll('.aula-item')[aulaAtualIndex];
+            aulaItem.classList.remove('concluida');
+            
+            // Remover checkmark da aula
+            const check = aulaItem.querySelector('.aula-check');
+            if (check) {
+                check.style.opacity = '0';
+            }
+            
+            // Esconder status de conclusão
+            const aulaStatus = document.getElementById('aula-status');
+            if (aulaStatus) {
+                aulaStatus.style.display = 'none';
+            }
+            
+            // Alternar botões de ação
+            const btnMarcar = document.querySelector('.video-actions .btn-success');
+            const btnDesmarcar = document.getElementById('btn-desmarcar');
+            if (btnMarcar && btnDesmarcar) {
+                btnMarcar.style.display = 'inline-block';
+                btnDesmarcar.style.display = 'none';
+            }
+        }
+    })
+    .catch(error => console.error('Erro ao desmarcar aula:', error));
+}
+
+function completarCurso() {
+    if (confirm('Deseja marcar este curso como completo?')) {
+        // Aqui você pode implementar a lógica para marcar como completo
+        alert('Parabéns! Você completou o curso!');
+    }
+}
+
+// YouTube API para detectar quando vídeo termina
+let youtubePlayer = null;
+let playerCheckInterval = null;
+
+function onYouTubeIframeAPIReady() {
+    // Esta função é chamada automaticamente quando o YouTube API está pronto
+    inicializarYouTubePlayer();
+}
+
+function inicializarYouTubePlayer() {
+    // Remover intervalo anterior se existir
+    if (playerCheckInterval) {
+        clearInterval(playerCheckInterval);
+    }
+    
+    const iframeContainer = document.querySelector('.video-embed');
+    if (!iframeContainer) {
+        console.log('⚠️ Container de vídeo não encontrado');
+        return;
+    }
+    
+    const iframe = iframeContainer.querySelector('iframe');
+    if (!iframe) {
+        console.log('⚠️ Iframe não encontrado');
+        return;
+    }
+    
+    // Extrair video ID da URL do iframe
+    const src = iframe.src;
+    console.log('🔗 URL do iframe:', src);
+    
+    const videoIdMatch = src.match(/embed\/([a-zA-Z0-9_-]{11})/);
+    if (!videoIdMatch) {
+        console.log('⚠️ Não conseguiu extrair ID do vídeo');
+        iniciarVideoPolling(iframe);
+        return;
+    }
+    
+    const videoId = videoIdMatch[1];
+    console.log('✅ Video ID encontrado:', videoId);
+    
+    // Criar um div para o novo player (não sobrescrever iframe existente)
+    const playerDiv = document.createElement('div');
+    playerDiv.id = 'youtube-player-' + videoId;
+    playerDiv.style.display = 'none';
+    iframeContainer.appendChild(playerDiv);
+    
+    try {
+        // Criar player
+        console.log('🎬 Criando YouTube Player...');
+        youtubePlayer = new YT.Player(playerDiv, {
+            height: '500',
+            width: '100%',
+            videoId: videoId,
+            events: {
+                'onReady': onPlayerReady,
+                'onStateChange': onPlayerStateChange
+            }
+        });
+        console.log('✅ YouTube Player criado com sucesso');
+    } catch(e) {
+        console.log('❌ Erro ao criar YouTube player:', e);
+        // Se falhar com o novo método, tentar polling
+        iniciarVideoPolling(iframe);
+    }
+}
+
+let videoDuration = 0;
+let checkVideoStatus = null;
+
+function onPlayerReady(event) {
+    videoDuration = event.target.getDuration();
+    console.log('YouTube Player pronto. Duração do vídeo: ' + videoDuration + 's');
+}
+
+function onPlayerStateChange(event) {
+    // 0 = ENDED
+    // 1 = PLAYING
+    // 2 = PAUSED
+    // 3 = BUFFERING
+    // 5 = CUED
+    
+    console.log('📹 YouTube Player Estado:', event.data, {
+        '0': 'ENDED',
+        '1': 'PLAYING',
+        '2': 'PAUSED',
+        '3': 'BUFFERING',
+        '5': 'CUED'
+    }[event.data]);
+    
+    if (event.data === YT.PlayerState.ENDED) {
+        // Vídeo terminou - marcar aula como completa
+        console.log('🎬 Vídeo terminou! Detectado por YouTube API');
+        marcarAulaCompleta();
+    }
+}
+
+// Fallback: polling para detectar fim do vídeo
+function iniciarVideoPolling(iframe) {
+    console.log('⏱️ Iniciando polling para detectar fim do vídeo...');
+    
+    // Este método é menos confiável mas funciona quando a API não está disponível
+    let ultimoTempo = 0;
+    let tempoSemMudar = 0;
+    
+    if (checkVideoStatus) clearInterval(checkVideoStatus);
+    
+    checkVideoStatus = setInterval(() => {
+        try {
+            if (youtubePlayer && youtubePlayer.getCurrentTime) {
+                const tempoAtual = youtubePlayer.getCurrentTime();
+                const duracao = youtubePlayer.getDuration();
+                
+                console.log(`⏳ Tempo: ${Math.round(tempoAtual)}s / ${Math.round(duracao)}s`);
+                
+                // Se chegou perto do fim (últimos 2 segundos)
+                if (duracao && tempoAtual >= duracao - 2) {
+                    console.log('🎬 Vídeo próximo ao fim (polling). Marcando como completa...');
+                    marcarAulaCompleta();
+                    clearInterval(checkVideoStatus);
+                }
+            }
+        } catch(e) {
+            console.log('⚠️ Erro no polling de vídeo:', e);
+        }
+    }, 1000);
+}
+
+// Carregar YouTube API
+(function() {
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    const firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+})();
+
+// Tentar inicializar player quando página carrega
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+        // Se YouTube API estiver disponível, inicializar
+        if (window.YT && window.YT.loaded) {
+            inicializarYouTubePlayer();
+        } else {
+            // Se não conseguir, tentar novamente em alguns segundos
+            const maxTentativas = 5;
+            let tentativa = 0;
+            const tentarCarregar = setInterval(() => {
+                if (window.YT && window.YT.loaded) {
+                    inicializarYouTubePlayer();
+                    clearInterval(tentarCarregar);
+                }
+                tentativa++;
+                if (tentativa >= maxTentativas) {
+                    clearInterval(tentarCarregar);
+                    console.log('YouTube API não disponível, usando interface manual');
+                }
+            }, 1000);
+        }
+    }, 500);
+});
+</script>
+
+<style>
+.video-controls-overlay {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 8px 12px;
+    border-radius: 4px;
+    display: flex;
+    gap: 8px;
+}
+
+.notificacao-certificado {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(46, 125, 50, 0.3);
+    z-index: 10000;
+    max-width: 400px;
+    animation: slideIn 0.5s ease-out;
+}
+
+.notificacao-conteudo {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.notificacao-icon {
+    font-size: 2.5em;
+    flex-shrink: 0;
+}
+
+.notificacao-texto h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.2em;
+}
+
+.notificacao-texto p {
+    margin: 0;
+    font-size: 0.95em;
+}
+
+.btn-small {
+    padding: 8px 16px !important;
+    font-size: 0.9em !important;
+    display: inline-block;
+}
+
+.notificacao-certificado.desaparecendo {
+    animation: slideOut 0.5s ease-out forwards;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(500px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(500px);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .notificacao-certificado {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+    
+    .notificacao-conteudo {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .notificacao-icon {
+        font-size: 2em;
+    }
+}
+</style>
+{% endblock %}

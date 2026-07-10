@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Campus Rural - Plataforma de Cursos{% endblock %}</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_layout.css') }}">
+    {% block css_extra %}{% endblock %}
+</head>
+<body>
+    <!-- Navegação -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="{{ url_for('public.index') }}" class="logo">
+                    <span class="logo-icon"><i class="fas fa-leaf"></i></span>
+                    <span class="logo-texto">Campus Rural</span>
+                </a>
+            </div>
+            
+            <div class="navbar-menu">
+                <a href="{{ url_for('public.index') }}" class="nav-link">Cursos</a>
+                <a href="{{ url_for('public.validar_certificado') }}" class="nav-link"><i class="fas fa-check-circle"></i> Validar Certificado</a>
+                
+                {% if current_user.is_authenticated %}
+                    {% if not current_user.eh_admin %}
+                        <a href="{{ url_for('public.meus_cursos') }}" class="nav-link">Meus Cursos</a>
+                        <a href="{{ url_for('public.listar_certificados') }}" class="nav-link"><i class="fas fa-trophy"></i> Certificados</a>
+                    {% endif %}
+                    
+                    {% if current_user.eh_admin %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-link nav-link-admin">Admin</a>
+                    {% endif %}
+                    
+                    <div class="nav-user">
+                        <span class="usuario-nome">{{ current_user.nome }}</span>
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-logout">Sair</a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-primary">Login</a>
+                    <a href="{{ url_for('auth.registro') }}" class="btn btn-sm btn-secondary">Registrar</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mensagens Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for categoria, mensagem in messages %}
+                <div class="alert alert-{{ categoria }}">
+                    <div class="container">
+                        {{ mensagem }}
+                        <button onclick="this.parentElement.style.display='none';" class="close-btn">&times;</button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Conteúdo Principal -->
+    <main>
+        {% block conteudo %}{% endblock %}
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Campus Rural</h4>
+                    <p>Plataforma de educação online voltada para o desenvolvimento do campo.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links Úteis</h4>
+                    <ul>
+                        <li><a href="{{ url_for('public.index') }}">Cursos</a></li>
+                        <li><a href="{{ url_for('public.index') }}">Categorias</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contato</h4>
+                    <p>Email: contato@campusrural.com.br</p>
+                    <p>Telefone: (99) 99999-9999</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Campus Rural. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block js_extra %}{% endblock %}
+</body>
+</html>
+

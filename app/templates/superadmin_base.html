@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<div class="admin-wrapper">
+    <!-- Botão Hamburger (Mobile) -->
+    <button class="admin-toggle" id="adminToggle" aria-label="Abrir menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-menu-header">
+            <h2>Super Admin</h2>
+            <button class="admin-close" id="adminClose" aria-label="Fechar menu"><i class="fas fa-times"></i></button>
+        </div>
+
+        <nav class="admin-menu">
+            <a href="{{ url_for('superadmin.listar_usuarios') }}" 
+               class="menu-link {% if request.endpoint in ['superadmin.listar_usuarios', 'superadmin.editar_usuario', 'superadmin.novo_usuario'] %}ativa{% endif %}">
+                <span class="menu-icon"><i class="fas fa-users"></i></span>
+                <span class="menu-texto">Gestão de Usuários</span>
+            </a>
+
+            <a href="{{ url_for('superadmin.editar_banner') }}" 
+               class="menu-link {% if request.endpoint == 'superadmin.editar_banner' %}ativa{% endif %}">
+                <span class="menu-icon"><i class="fas fa-image"></i></span>
+                <span class="menu-texto">Editar Banner</span>
+            </a>
+
+            <hr class="menu-divider">
+
+            <a href="{{ url_for('public.index') }}" 
+               class="menu-link">
+                <span class="menu-icon"><i class="fas fa-home"></i></span>
+                <span class="menu-texto">Voltar ao Site</span>
+            </a>
+
+            <a href="{{ url_for('auth.logout') }}" 
+               class="menu-link menu-logout">
+                <span class="menu-icon"><i class="fas fa-door-open"></i></span>
+                <span class="menu-texto">Sair</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="admin-main">
+        <!-- Overlay (Mobile) -->
+        <div class="admin-overlay" id="adminOverlay"></div>
+
+        <!-- Conteúdo -->
+        <div class="admin-content">
+            {% block admin_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const adminToggle = document.getElementById('adminToggle');
+    const adminClose = document.getElementById('adminClose');
+    const adminSidebar = document.getElementById('adminSidebar');
+    const adminOverlay = document.getElementById('adminOverlay');
+
+    // Abrir sidebar
+    if (adminToggle) {
+        adminToggle.addEventListener('click', function() {
+            adminSidebar.classList.add('ativa');
+            adminOverlay.classList.add('ativa');
+            document.body.style.overflow = 'hidden';
+        });
+    }
+
+    // Fechar sidebar com botão X
+    if (adminClose) {
+        adminClose.addEventListener('click', function() {
+            adminSidebar.classList.remove('ativa');
+            adminOverlay.classList.remove('ativa');
+            document.body.style.overflow = 'auto';
+        });
+    }
+
+    // Fechar sidebar ao clicar no overlay
+    if (adminOverlay) {
+        adminOverlay.addEventListener('click', function() {
+            adminSidebar.classList.remove('ativa');
+            adminOverlay.classList.remove('ativa');
+            document.body.style.overflow = 'auto';
+        });
+    }
+});
+</script>
+{% endblock %}

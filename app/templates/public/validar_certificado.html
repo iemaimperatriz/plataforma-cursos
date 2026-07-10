@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Validar Certificado - Campus Rural{% endblock %}
+
+{% block conteudo %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <!-- Cabeçalho da Página -->
+            <div class="validacao-header mb-5" style="padding: 0 20px;">
+                <div class="text-center">
+                    <i class="fas fa-certificate" style="font-size: 48px; color: #1B5E20; margin-bottom: 15px; display: block;"></i>
+                    <h1 style="color: #1B5E20; font-weight: 700; margin-bottom: 10px;">Validar Certificado</h1>
+                    <p style="color: #64748b; font-size: 16px;">Verifique a autenticidade e os detalhes de qualquer certificado</p>
+                </div>
+            </div>
+
+            <!-- Formulário de Validação -->
+            <div class="card" style="border: none; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-radius: 12px; margin-bottom: 30px;">
+                <div class="card-body p-30">
+                    <form method="POST" class="validacao-form">
+                        <div class="form-group mb-4">
+                            <label for="numero_certificado" style="font-weight: 600; color: #2C3E50; font-size: 14px; margin-bottom: 10px; display: block;">
+                                <i class="fas fa-hashtag" style="color: #1B5E20; margin-right: 8px;"></i>
+                                Número do Certificado
+                            </label>
+                            <input 
+                                type="text" 
+                                id="numero_certificado" 
+                                name="numero_certificado" 
+                                class="form-control" 
+                                placeholder="Ex: CERT-20260709-4CC61405"
+                                style="padding: 12px 15px; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 16px; transition: all 0.3s ease;"
+                                value="{{ request.form.get('numero_certificado', '') }}"
+                                required
+                            >
+                            <small style="color: #94A3B8; margin-top: 5px; display: block;">Você pode encontrar o número do certificado no arquivo PDF</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-validar w-100" style="background-color: #1B5E20; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: 600; font-size: 16px; cursor: pointer; transition: all 0.3s ease;">
+                            <i class="fas fa-search" style="margin-right: 8px;"></i>
+                            Validar Certificado
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Mensagem de Erro -->
+            {% if erro %}
+            <div class="alert alert-danger" style="background-color: #FEE2E2; border-color: #FECACA; border-radius: 8px; padding: 16px; margin-bottom: 30px;">
+                <i class="fas fa-exclamation-circle" style="color: #DC2626; margin-right: 10px;"></i>
+                <strong>{{ erro }}</strong>
+            </div>
+            {% endif %}
+
+            <!-- Resultado da Validação -->
+            {% if certificado %}
+            <div class="validacao-resultado card" style="border: none; box-shadow: 0 2px 12px rgba(27, 94, 32, 0.1); border-radius: 12px; border-left: 5px solid #1B5E20;">
+                <div class="card-body p-30">
+                    <!-- Cabeçalho do Resultado -->
+                    <div class="text-center mb-30" style="padding-bottom: 20px; border-bottom: 2px solid #E2E8F0;">
+                        <div style="background-color: #D1FAE5; width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-check-circle" style="font-size: 32px; color: #10B981;"></i>
+                        </div>
+                        <h3 style="color: #10B981; font-weight: 700; margin-bottom: 5px;">Certificado Válido</h3>
+                        <p style="color: #64748b; font-size: 14px;">Certificado autêntico e verificado</p>
+                    </div>
+
+                    <!-- Informações do Certificado -->
+                    <div class="info-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px;">
+                        <!-- Aluno -->
+                        <div class="info-item">
+                            <label style="color: #94A3B8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;">
+                                <i class="fas fa-user" style="color: #1B5E20; margin-right: 6px;"></i>
+                                Aluno
+                            </label>
+                            <p style="color: #2C3E50; font-size: 18px; font-weight: 600;">
+                                {{ certificado.usuario.nome }}
+                            </p>
+                        </div>
+
+                        <!-- Curso -->
+                        <div class="info-item">
+                            <label style="color: #94A3B8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;">
+                                <i class="fas fa-book" style="color: #1B5E20; margin-right: 6px;"></i>
+                                Curso
+                            </label>
+                            <p style="color: #2C3E50; font-size: 18px; font-weight: 600;">
+                                {{ certificado.curso.titulo }}
+                            </p>
+                        </div>
+
+                        <!-- Data de Emissão -->
+                        <div class="info-item">
+                            <label style="color: #94A3B8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;">
+                                <i class="fas fa-calendar-alt" style="color: #1B5E20; margin-right: 6px;"></i>
+                                Data de Emissão
+                            </label>
+                            <p style="color: #2C3E50; font-size: 18px; font-weight: 600;">
+                                {{ certificado.data_emissao.strftime('%d de %B de %Y').replace('January', 'janeiro').replace('February', 'fevereiro').replace('March', 'março').replace('April', 'abril').replace('May', 'maio').replace('June', 'junho').replace('July', 'julho').replace('August', 'agosto').replace('September', 'setembro').replace('October', 'outubro').replace('November', 'novembro').replace('December', 'dezembro') }}
+                            </p>
+                        </div>
+
+                        <!-- Número do Certificado -->
+                        <div class="info-item">
+                            <label style="color: #94A3B8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block;">
+                                <i class="fas fa-hashtag" style="color: #1B5E20; margin-right: 6px;"></i>
+                                Número
+                            </label>
+                            <p style="color: #2C3E50; font-size: 18px; font-weight: 600; font-family: 'Courier New', monospace;">
+                                {{ certificado.numero_certificado }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Informações Adicionais -->
+                    <div style="background-color: #F0FDF4; border-left: 4px solid #10B981; padding: 15px; border-radius: 6px; margin-bottom: 25px;">
+                        <p style="color: #15803D; margin: 0; font-size: 14px;">
+                            <i class="fas fa-info-circle" style="margin-right: 8px;"></i>
+                            <strong>Certificado Autenticado</strong> - Este certificado foi validado no banco de dados oficial da plataforma Campus Rural e é considerado válido.
+                        </p>
+                    </div>
+
+                    <!-- Ações -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <a href="{{ url_for('public.validar_certificado') }}" class="btn" style="background-color: #E0E7FF; color: #1B5E20; padding: 12px; border-radius: 8px; text-align: center; font-weight: 600; text-decoration: none; transition: all 0.3s ease; border: none; cursor: pointer;">
+                            <i class="fas fa-search" style="margin-right: 8px;"></i>
+                            Validar Outro
+                        </a>
+                        <a href="{{ url_for('public.index') }}" class="btn" style="background-color: #1B5E20; color: white; padding: 12px; border-radius: 8px; text-align: center; font-weight: 600; text-decoration: none; transition: all 0.3s ease; border: none; cursor: pointer;">
+                            <i class="fas fa-home" style="margin-right: 8px;"></i>
+                            Voltar ao Início
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informações Adicionais -->
+            <div class="info-adicional mt-40" style="padding: 0 20px;">
+                <h4 style="color: #2C3E50; font-weight: 700; margin-bottom: 20px; text-align: center;">
+                    <i class="fas fa-shield-alt" style="color: #1B5E20; margin-right: 10px;"></i>
+                    Como Validar um Certificado
+                </h4>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                    <div class="info-card" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <div style="background-color: #D1FAE5; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+                            <span style="color: #1B5E20; font-weight: 700; font-size: 20px;">1</span>
+                        </div>
+                        <h5 style="color: #2C3E50; font-weight: 600; margin-bottom: 10px;">Localize o Número</h5>
+                        <p style="color: #64748b; font-size: 14px; margin: 0;">Encontre o número do certificado no arquivo PDF que você recebeu. Ele tem o formato CERT-YYYYMMDD-XXXXXXXX</p>
+                    </div>
+
+                    <div class="info-card" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <div style="background-color: #D1FAE5; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+                            <span style="color: #1B5E20; font-weight: 700; font-size: 20px;">2</span>
+                        </div>
+                        <h5 style="color: #2C3E50; font-weight: 600; margin-bottom: 10px;">Digite o Número</h5>
+                        <p style="color: #64748b; font-size: 14px; margin: 0;">Cole o número completo no campo acima e clique em "Validar Certificado"</p>
+                    </div>
+
+                    <div class="info-card" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <div style="background-color: #D1FAE5; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+                            <span style="color: #1B5E20; font-weight: 700; font-size: 20px;">3</span>
+                        </div>
+                        <h5 style="color: #2C3E50; font-weight: 600; margin-bottom: 10px;">Verifique os Detalhes</h5>
+                        <p style="color: #64748b; font-size: 14px; margin: 0;">Confira se todas as informações estão corretas: aluno, curso e data de emissão</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .p-30 {
+        padding: 30px;
+    }
+
+    .py-5 {
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+    }
+
+    .mb-5 {
+        margin-bottom: 3rem;
+    }
+
+    .mb-30 {
+        margin-bottom: 30px;
+    }
+
+    .mt-40 {
+        margin-top: 40px;
+    }
+
+    .form-control {
+        display: block;
+        width: 100%;
+        font-size: 1rem;
+        border-radius: 0.5rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .form-control:focus {
+        border-color: #1B5E20 !important;
+        box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+        outline: 0;
+    }
+
+    .btn-validar:hover {
+        background-color: #0d3d17 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(27, 94, 32, 0.2);
+    }
+
+    .alert-danger {
+        display: flex;
+        align-items: center;
+    }
+
+    .w-100 {
+        width: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .info-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .p-30 {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "admin_base.html" %}
+
+{% block titulo %}Gerenciar Cursos - Admin{% endblock %}
+
+{% block admin_content %}
+        <div class="page-header">
+            <h1>Gerenciar Cursos</h1>
+            <a href="{{ url_for('admin.novo_curso') }}" class="btn btn-primary">+ Novo Curso</a>
+        </div>
+
+        {% if pagina_obj.items %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Categoria</th>
+                            <th>Inscritos</th>
+                            <th>Aulas</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for curso in pagina_obj.items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ curso.titulo }}</strong><br>
+                                    <small>Por {{ curso.criador.nome }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge">{{ curso.categoria }}</span>
+                                </td>
+                                <td>{{ curso.total_inscritos }}</td>
+                                <td>{{ curso.total_aulas }}</td>
+                                <td>
+                                    <span class="badge {% if curso.ativo %}badge-success{% else %}badge-danger{% endif %}">
+                                        {% if curso.ativo %}Ativo{% else %}Inativo{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('admin.editar_curso', curso_id=curso.id) }}" 
+                                       class="btn-acao btn-editar">Editar</a>
+                                    <a href="{{ url_for('admin.gerenciar_aulas', curso_id=curso.id) }}" 
+                                       class="btn-acao btn-aulas">Aulas</a>
+                                    <form method="POST" 
+                                          action="{{ url_for('admin.deletar_curso', curso_id=curso.id) }}"
+                                          style="display: inline;" 
+                                          onsubmit="return confirm('Tem certeza?');">
+                                        <button type="submit" class="btn-acao btn-deletar">Deletar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginação -->
+            {% if pagina_obj.pages > 1 %}
+                <div class="paginacao">
+                    {% if pagina_obj.has_prev %}
+                        <a href="{{ url_for('admin.listar_cursos', pagina=pagina_obj.prev_num) }}" 
+                           class="btn btn-outline">Anterior</a>
+                    {% endif %}
+
+                    {% for page_num in pagina_obj.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num == pagina_obj.page %}
+                                <span class="pagina-atual">{{ page_num }}</span>
+                            {% else %}
+                                <a href="{{ url_for('admin.listar_cursos', pagina=page_num) }}" 
+                                   class="btn btn-outline">
+                                    {{ page_num }}
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if pagina_obj.has_next %}
+                        <a href="{{ url_for('admin.listar_cursos', pagina=pagina_obj.next_num) }}" 
+                           class="btn btn-outline">Próxima</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="mensagem-vazia">
+                <p>Nenhum curso criado ainda.</p>
+                <a href="{{ url_for('admin.novo_curso') }}" class="btn btn-primary">Criar Primeiro Curso</a>
+            </div>
+        {% endif %}
+{% endblock %}

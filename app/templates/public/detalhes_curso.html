@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ curso.titulo }} - Campus Rural{% endblock %}
+
+{% block conteudo %}
+<div class="container">
+    <div class="breadcrumb">
+        <a href="{{ url_for('public.index') }}">Cursos</a> > <span>{{ curso.titulo }}</span>
+    </div>
+
+    <div class="curso-detalhes">
+        <div class="curso-principal">
+            <h1>{{ curso.titulo }}</h1>
+            
+            <div class="curso-info">
+                <span class="badge nivel-{{ curso.nivel }}">{{ curso.nivel|capitalize }}</span>
+                <span class="badge">{{ curso.categoria }}</span>
+            </div>
+
+            <div class="curso-stats">
+                <div class="stat">
+                    <span class="stat-valor">{{ curso.duracao_horas }}</span>
+                    <span class="stat-label">horas</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-valor">{{ curso.total_inscritos }}</span>
+                    <span class="stat-label">inscritos</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-valor">{{ curso.total_aulas }}</span>
+                    <span class="stat-label">aulas</span>
+                </div>
+            </div>
+
+            <div class="curso-descricao-completa">
+                <h2>Sobre o Curso</h2>
+                <p>{{ curso.descricao }}</p>
+            </div>
+
+            {% if curso.aulas %}
+                <div class="curso-aulas-preview">
+                    <h2>Conteúdo do Curso</h2>
+                    <ul class="aulas-lista">
+                        {% for aula in curso.aulas %}
+                            <li class="aula-item">
+                                <span class="aula-numero">{{ aula.ordem }}</span>
+                                <span class="aula-titulo">{{ aula.titulo }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="curso-sidebar">
+            <div class="inscricao-box">
+                {% if not current_user.is_authenticated %}
+                    <p class="info-texto">Faça login para se inscrever neste curso</p>
+                    <a href="{{ url_for('auth.login', next=url_for('public.detalhes_curso', curso_id=curso.id)) }}" 
+                       class="btn btn-primary btn-full">
+                        Fazer Login
+                    </a>
+                    <a href="{{ url_for('auth.registro') }}" 
+                       class="btn btn-secondary btn-full">
+                        Criar Conta
+                    </a>
+                {% elif current_user.eh_admin %}
+                    <div class="admin-view">
+                        <p class="info-texto">Você está no modo administrador</p>
+                    </div>
+                {% elif ja_inscrito %}
+                    <div class="ja-inscrito">
+                        <p class="success-texto"><i class="fas fa-check"></i> Você já está inscrito</p>
+                        <a href="{{ url_for('public.assistir_aulas', curso_id=curso.id) }}" 
+                           class="btn btn-primary btn-full">
+                            Assistir Aulas
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="info-texto">Inscreva-se neste curso gratuitamente</p>
+                    <button onclick="inscreverCurso({{ curso.id }})" 
+                            class="btn btn-primary btn-full btn-inscrever">
+                        Se Inscrever Agora
+                    </button>
+                {% endif %}
+
+                <div class="criador-info">
+                    <p><strong>Criado por:</strong> {{ curso.criador.nome }}</p>
+                    <p><strong>Criado em:</strong> {{ curso.data_criacao.strftime('%d/%m/%Y') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function inscreverCurso(cursoId) {
+    fetch(`/curso/${cursoId}/inscrever`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.sucesso) {
+            alert(data.mensagem);
+            window.location.href = data.url_redirecionamento;
+        } else {
+            alert(data.mensagem);
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        alert('Erro ao processar inscrição');
+    });
+}
+</script>
+{% endblock %}

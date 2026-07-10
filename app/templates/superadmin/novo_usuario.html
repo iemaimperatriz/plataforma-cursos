@@ -1,0 +1,59 @@
+{% extends "superadmin_base.html" %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h1><i class="fas fa-user-plus"></i> Criar Novo Usuário</h1>
+</div>
+
+<div class="admin-body">
+    <div class="form-container">
+        <form method="POST" class="admin-form">
+            <div class="form-group">
+                <label for="nome">Nome Completo *</label>
+                <input type="text" id="nome" name="nome" required class="form-input"
+                       placeholder="Digite o nome do usuário">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required class="form-input"
+                       placeholder="Digite o email do usuário">
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha *</label>
+                <input type="password" id="senha" name="senha" required class="form-input"
+                       placeholder="Digite uma senha segura">
+            </div>
+
+            <div class="form-group">
+                <label for="tipo_usuario">Tipo de Usuário *</label>
+                <select id="tipo_usuario" name="tipo_usuario" required class="form-input">
+                    <option value="">-- Selecione o tipo --</option>
+                    <option value="usuario">Usuário Comum</option>
+                    <option value="admin">Administrador</option>
+                    <option value="super_admin">Super Administrador</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <small style="color: #666;">
+                    <strong>Tipos de Usuário:</strong><br>
+                    • <strong>Usuário Comum:</strong> Pode se inscrever em cursos e assistir aulas<br>
+                    • <strong>Administrador:</strong> Pode gerenciar seus próprios cursos e usuários criados por ele<br>
+                    • <strong>Super Administrador:</strong> Pode gerenciar todos os usuários da plataforma
+                </small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Criar Usuário
+                </button>
+                <a href="{{ url_for('superadmin.listar_usuarios') }}" class="btn btn-outline">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

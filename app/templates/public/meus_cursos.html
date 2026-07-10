@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus Cursos - Campus Rural{% endblock %}
+
+{% block conteudo %}
+<div class="container">
+    <div class="meus-cursos-header">
+        <h1>Meus Cursos</h1>
+        <p>Acompanhe seu progresso em cada curso</p>
+    </div>
+
+    {% if pagina_obj.items %}
+        <div class="cursos-grid">
+            {% for inscricao in pagina_obj.items %}
+                <div class="curso-card curso-inscrito">
+                    <div class="curso-header">
+                        <div class="curso-header-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="curso-header-content">
+                            <span class="nivel-badge nivel-{{ inscricao.curso.nivel }}">
+                                {{ inscricao.curso.nivel|capitalize }}
+                            </span>
+                        </div>
+                        <div class="progresso-circular">
+                            <svg class="progresso-svg" width="60" height="60">
+                                <circle cx="30" cy="30" r="27" class="progresso-bg"></circle>
+                                <circle cx="30" cy="30" r="27" class="progresso-fill" 
+                                        style="stroke-dasharray: {{ (inscricao.progresso * 1.7) }}"></circle>
+                            </svg>
+                            <span class="progresso-texto">{{ inscricao.progresso }}%</span>
+                        </div>
+                    </div>
+                    <div class="curso-body">
+                        <h3 class="curso-titulo">{{ inscricao.curso.titulo }}</h3>
+                        <p class="curso-descricao">{{ inscricao.curso.descricao[:100] }}...</p>
+                        <div class="curso-meta">
+                            <span class="meta-item">
+                                <i class="fas fa-hourglass-end"></i> {{ inscricao.curso.duracao_horas }}h
+                            </span>
+                            <span class="meta-item">
+                                <i class="fas fa-book"></i> {{ inscricao.curso.total_aulas }} aulas
+                            </span>
+                        </div>
+                        <div class="inscricao-data">
+                            Inscrito em: {{ inscricao.data_inscricao.strftime('%d/%m/%Y') }}
+                        </div>
+                    </div>
+                    <div class="curso-footer">
+                        <a href="{{ url_for('public.assistir_aulas', curso_id=inscricao.curso.id) }}" 
+                           class="btn btn-primary btn-full">
+                            <i class="fas fa-play"></i> Continuar Aprendizado
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Paginação -->
+        {% if pagina_obj.pages > 1 %}
+            <div class="paginacao">
+                {% if pagina_obj.has_prev %}
+                    <a href="{{ url_for('public.meus_cursos', pagina=pagina_obj.prev_num) }}" 
+                       class="btn btn-outline">Anterior</a>
+                {% endif %}
+
+                {% for page_num in pagina_obj.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == pagina_obj.page %}
+                            <span class="pagina-atual">{{ page_num }}</span>
+                        {% else %}
+                            <a href="{{ url_for('public.meus_cursos', pagina=page_num) }}" 
+                               class="btn btn-outline">
+                                {{ page_num }}
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <span class="pagina-omitida">...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagina_obj.has_next %}
+                    <a href="{{ url_for('public.meus_cursos', pagina=pagina_obj.next_num) }}" 
+                       class="btn btn-outline">Próxima</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="mensagem-vazia">
+            <p>Você ainda não está inscrito em nenhum curso.</p>
+            <a href="{{ url_for('public.index') }}" class="btn btn-primary">Ver Todos os Cursos</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

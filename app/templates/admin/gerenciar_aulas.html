@@ -1,0 +1,97 @@
+{% extends "admin_base.html" %}
+
+{% block titulo %}Gerenciar Aulas - Admin{% endblock %}
+
+{% block admin_content %}
+        <div class="page-header">
+            <h1>Gerenciar Aulas</h1>
+            <p>{{ curso.titulo }}</p>
+        </div>
+
+        <div class="aulas-admin-section">
+            <h2>Adicionar Nova Aula</h2>
+            <form method="POST" class="form-admin">
+                <div class="form-group">
+                    <label for="titulo">Título da Aula *</label>
+                    <input type="text" id="titulo" name="titulo" required class="form-control"
+                           placeholder="Ex: Introdução ao Cultivo">
+                </div>
+
+                <div class="form-group">
+                    <label for="descricao">Descrição Breve</label>
+                    <input type="text" id="descricao" name="descricao" class="form-control"
+                           placeholder="Descrição curta da aula">
+                </div>
+
+                <div class="form-group">
+                    <label for="conteudo">Conteúdo HTML *</label>
+                    <textarea id="conteudo" name="conteudo" required class="form-control" rows="6"
+                              placeholder="&lt;h2&gt;Título&lt;/h2&gt;&lt;p&gt;Conteúdo da aula...&lt;/p&gt;"></textarea>
+                    <small>Use HTML para formatar o conteúdo</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="video_url">URL do Vídeo (YouTube embed)</label>
+                    <input type="text" id="video_url" name="video_url" class="form-control"
+                           placeholder="Ex: https://www.youtube.com/embed/...">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Adicionar Aula</button>
+            </form>
+        </div>
+
+        <hr>
+
+        <div class="aulas-lista-admin">
+            <h2>Aulas do Curso</h2>
+            {% if aulas %}
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Título</th>
+                                <th>Tem Vídeo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for aula in aulas %}
+                                <tr>
+                                    <td>{{ aula.ordem }}</td>
+                                    <td>
+                                        <strong>{{ aula.titulo }}</strong><br>
+                                        {% if aula.descricao %}<small>{{ aula.descricao }}</small>{% endif %}
+                                    </td>
+                                    <td>
+                                        {% if aula.video_url %}
+                                            <span class="badge badge-success"><i class="fas fa-check"></i></span>
+                                        {% else %}
+                                            <span class="badge badge-secondary">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.editar_aula', aula_id=aula.id) }}" 
+                                           class="btn-acao btn-editar">Editar</a>
+                                        <form method="POST" 
+                                              action="{{ url_for('admin.deletar_aula', aula_id=aula.id) }}"
+                                              style="display: inline;"
+                                              onsubmit="return confirm('Tem certeza?');">
+                                            <button type="submit" class="btn-acao btn-deletar">Deletar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>Nenhuma aula criada ainda.</p>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('admin.editar_curso', curso_id=curso.id) }}" class="btn btn-outline">Editar Curso</a>
+            <a href="{{ url_for('admin.listar_cursos') }}" class="btn btn-outline">Voltar à Lista</a>
+        </div>
+{% endblock %}

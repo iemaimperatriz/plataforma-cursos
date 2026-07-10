@@ -1,0 +1,135 @@
+{% extends "superadmin_base.html" %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h1><i class="fas fa-users"></i> Gestão de Usuários</h1>
+</div>
+
+<div class="admin-body">
+    <!-- Barra de Pesquisa e Filtros -->
+    <div class="admin-toolbar">
+        <form method="get" class="search-form">
+            <input type="text" name="search" placeholder="Procurar por nome ou email..." 
+                   value="{{ search }}" class="search-input">
+            
+            <select name="filtro" class="filter-select" onchange="this.form.submit()">
+                <option value="todos" {% if filtro == 'todos' %}selected{% endif %}>Todos</option>
+                <option value="super_admins" {% if filtro == 'super_admins' %}selected{% endif %}>Super Admins</option>
+                <option value="admins" {% if filtro == 'admins' %}selected{% endif %}>Admins</option>
+                <option value="usuarios" {% if filtro == 'usuarios' %}selected{% endif %}>Usuários</option>
+            </select>
+            
+            <button type="submit" class="btn btn-outline">
+                <i class="fas fa-search"></i> Pesquisar
+            </button>
+        </form>
+
+        <a href="{{ url_for('superadmin.novo_usuario') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Novo Usuário
+        </a>
+    </div>
+
+    <!-- Tabela de Usuários -->
+    <div class="table-responsive">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th>Data de Criação</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if pagina_obj.items %}
+                    {% for usuario in pagina_obj.items %}
+                    <tr>
+                        <td><strong>{{ usuario.nome }}</strong></td>
+                        <td>{{ usuario.email }}</td>
+                        <td>
+                            {% if usuario.eh_super_admin %}
+                                <span class="badge badge-danger">Super Admin</span>
+                            {% elif usuario.eh_admin %}
+                                <span class="badge badge-warning">Admin</span>
+                            {% else %}
+                                <span class="badge badge-info">Usuário</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if usuario.ativo %}
+                                <span class="badge badge-success">Ativo</span>
+                            {% else %}
+                                <span class="badge badge-secondary">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ usuario.data_criacao.strftime('%d/%m/%Y') }}</td>
+                        <td class="table-actions">
+                            <a href="{{ url_for('superadmin.editar_usuario', usuario_id=usuario.id) }}" 
+                               class="btn btn-sm btn-outline" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            
+                            {% if usuario.ativo and usuario.id != current_user.id %}
+                                <form method="POST" 
+                                      action="{{ url_for('superadmin.desativar_usuario', usuario_id=usuario.id) }}" 
+                                      style="display: inline-block;">
+                                    <button type="submit" class="btn btn-sm btn-outline" title="Desativar">
+                                        <i class="fas fa-ban"></i>
+                                    </button>
+                                </form>
+                            {% elif not usuario.ativo and usuario.id != current_user.id %}
+                                <form method="POST" 
+                                      action="{{ url_for('superadmin.ativar_usuario', usuario_id=usuario.id) }}" 
+                                      style="display: inline-block;">
+                                    <button type="submit" class="btn btn-sm btn-outline" title="Ativar">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                            
+                            {% if usuario.id != current_user.id %}
+                                <form method="POST" 
+                                      action="{{ url_for('superadmin.deletar_usuario', usuario_id=usuario.id) }}" 
+                                      onsubmit="return confirm('Tem certeza que deseja deletar este usuário?');"
+                                      style="display: inline-block;">
+                                    <button type="submit" class="btn btn-sm btn-outline btn-danger" title="Deletar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <p style="color: #999; padding: 20px;">Nenhum usuário encontrado.</p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginação -->
+    {% if pagina_obj.pages > 1 %}
+    <div class="pagination">
+        {% if pagina_obj.has_prev %}
+            <a href="{{ url_for('superadmin.listar_usuarios', pagina=pagina_obj.prev_num, search=search, filtro=filtro) }}" 
+               class="btn btn-sm btn-outline">← Anterior</a>
+        {% endif %}
+
+        <span class="pagination-info">
+            Página {{ pagina_obj.page }} de {{ pagina_obj.pages }}
+        </span>
+
+        {% if pagina_obj.has_next %}
+            <a href="{{ url_for('superadmin.listar_usuarios', pagina=pagina_obj.next_num, search=search, filtro=filtro) }}" 
+               class="btn btn-sm btn-outline">Próxima →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

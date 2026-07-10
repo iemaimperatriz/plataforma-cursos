@@ -1,0 +1,111 @@
+{% extends "auth_base.html" %}
+
+{% block titulo %}Registro - Campus Rural{% endblock %}
+
+{% block conteudo %}
+<a href="{{ url_for('public.index') }}" class="auth-back-link">
+    <i class="fas fa-arrow-left"></i>
+    Voltar para o site
+</a>
+
+<div class="auth-page">
+    <div class="auth-background"></div>
+    
+    <div class="auth-wrapper">
+        <!-- Banner à Esquerda -->
+        <div class="auth-banner">
+            <div class="auth-banner-content">
+                <div class="auth-banner-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h1 class="auth-banner-title">Comece Agora</h1>
+                <p class="auth-banner-subtitle">Junte-se a milhares de estudantes</p>
+                <ul class="auth-banner-features">
+                    <li>Cadastro rápido e fácil</li>
+                    <li>Conteúdo exclusivo</li>
+                    <li>Certificados reconhecidos</li>
+                    <li>Suporte personalizado</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Formulário à Direita -->
+        <div class="auth-container">
+            <div class="auth-box">
+                <!-- Cabeçalho -->
+                <div class="auth-header">
+                    <div class="auth-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="auth-header-text">
+                        <h1>Criar Conta</h1>
+                        <p class="auth-subtitle">Registre-se para acessar todos os nossos cursos</p>
+                    </div>
+                </div>
+                
+                <!-- Formulário -->
+                <form method="POST" class="auth-form">
+                    <!-- Nome Completo -->
+                    <div class="form-group-auth">
+                        <label for="nome" class="form-label-auth">
+                            <i class="fas fa-user"></i>
+                            Nome Completo
+                        </label>
+                        <input type="text" id="nome" name="nome" required 
+                               class="form-input-auth" placeholder="Seu nome completo">
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="form-group-auth">
+                        <label for="email" class="form-label-auth">
+                            <i class="fas fa-envelope"></i>
+                            Email
+                        </label>
+                        <input type="email" id="email" name="email" required 
+                               class="form-input-auth" placeholder="seu.email@exemplo.com">
+                    </div>
+                    
+                    <!-- Senha -->
+                    <div class="form-group-auth">
+                        <label for="senha" class="form-label-auth">
+                            <i class="fas fa-lock"></i>
+                            Senha
+                        </label>
+                        <input type="password" id="senha" name="senha" required 
+                               class="form-input-auth" placeholder="Mínimo 6 caracteres">
+                        <small class="form-hint">Escolha uma senha segura com letras, números e caracteres especiais</small>
+                    </div>
+                    
+                    <!-- Confirmar Senha -->
+                    <div class="form-group-auth">
+                        <label for="confirmar_senha" class="form-label-auth">
+                            <i class="fas fa-check-circle"></i>
+                            Confirmar Senha
+                        </label>
+                        <input type="password" id="confirmar_senha" name="confirmar_senha" required 
+                               class="form-input-auth" placeholder="Repita sua senha">
+                    </div>
+                    
+                    <!-- Botão -->
+                    <button type="submit" class="btn-auth btn-auth-primary">
+                        <i class="fas fa-check"></i>
+                        Criar Conta Gratuitamente
+                    </button>
+                </form>
+                
+                <!-- Divisor -->
+                <div class="auth-divider">ou</div>
+                
+                <!-- Link para Login -->
+                <div class="auth-footer">
+                    <p>Já tem conta?</p>
+                    <a href="{{ url_for('auth.login') }}" class="auth-link-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Faça login aqui
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

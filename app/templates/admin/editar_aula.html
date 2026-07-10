@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+
+{% block titulo %}Editar Aula - Admin{% endblock %}
+
+{% block admin_content %}
+        <div class="page-header">
+            <h1>Editar Aula</h1>
+            <p>{{ aula.titulo }}</p>
+        </div>
+
+        <form method="POST" class="form-admin">
+            <div class="form-group">
+                <label for="titulo">Título da Aula *</label>
+                <input type="text" id="titulo" name="titulo" required class="form-control"
+                       value="{{ aula.titulo }}">
+            </div>
+
+            <div class="form-group">
+                <label for="descricao">Descrição Breve</label>
+                <input type="text" id="descricao" name="descricao" class="form-control"
+                       value="{{ aula.descricao or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="conteudo">Conteúdo HTML *</label>
+                <textarea id="conteudo" name="conteudo" required class="form-control" rows="8">{{ aula.conteudo_html }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="video_url">URL do Vídeo</label>
+                <input type="text" id="video_url" name="video_url" class="form-control"
+                       value="{{ aula.video_url or '' }}">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                <a href="{{ url_for('admin.gerenciar_aulas', curso_id=aula.curso_id) }}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+{% endblock %}

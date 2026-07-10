@@ -1,0 +1,45 @@
+/* ============================================
+   LAYOUT ADMIN - NAVBAR E SIDEBAR FIXOS
+   ============================================ */
+
+/* Quando há admin-wrapper, navbar fica fixed e alinhado com o sidebar */
+body:has(.admin-wrapper) .navbar {
+    position: fixed;
+    top: 0;
+    left: 280px;
+    right: 0;
+    width: calc(100% - 280px);
+    z-index: 101;
+}
+
+body:has(.admin-wrapper) main {
+    margin-top: 0;
+}
+
+body:has(.admin-wrapper) .admin-main {
+    padding-top: 100px;
+}
+
+/* Ocultar footer no painel admin */
+body:has(.admin-wrapper) .footer {
+    display: none;
+}
+
+/* ============================================
+   LAYOUT RESPONSIVO ADMIN - MOBILE
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Em mobile, navbar volta ao comportamento normal */
+    body:has(.admin-wrapper) .navbar {
+        position: sticky;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+    }
+
+    body:has(.admin-wrapper) main {
+        margin-top: 0;
+    }
+}

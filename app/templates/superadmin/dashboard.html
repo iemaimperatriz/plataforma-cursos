@@ -1,0 +1,103 @@
+{% extends "superadmin_base.html" %}
+
+{% block admin_content %}
+<div class="admin-header">
+    <h1><i class="fas fa-shield-alt"></i> Dashboard - Super Admin</h1>
+</div>
+
+<div class="admin-body">
+    <!-- Estatísticas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background-color: #3498db;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Total de Usuários</h3>
+                <p class="stat-number">{{ total_usuarios }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background-color: #e74c3c;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Admins</h3>
+                <p class="stat-number">{{ total_admins }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background-color: #27ae60;">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Total de Cursos</h3>
+                <p class="stat-number">{{ total_cursos }}</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background-color: #f39c12;">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="stat-content">
+                <h3>Inscrições</h3>
+                <p class="stat-number">{{ total_inscricoes }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seção de Usuários Recentes -->
+    <div class="admin-section">
+        <h2><i class="fas fa-users"></i> Usuários Recentes</h2>
+        
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th>Data de Criação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios_recentes %}
+                <tr>
+                    <td>{{ usuario.nome }}</td>
+                    <td>{{ usuario.email }}</td>
+                    <td>
+                        {% if usuario.eh_super_admin %}
+                            <span class="badge badge-danger">Super Admin</span>
+                        {% elif usuario.eh_admin %}
+                            <span class="badge badge-warning">Admin</span>
+                        {% else %}
+                            <span class="badge badge-info">Usuário</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if usuario.ativo %}
+                            <span class="badge badge-success">Ativo</span>
+                        {% else %}
+                            <span class="badge badge-secondary">Inativo</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ usuario.data_criacao.strftime('%d/%m/%Y %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="admin-actions">
+            <a href="{{ url_for('superadmin.listar_usuarios') }}" class="btn btn-primary">
+                <i class="fas fa-list"></i> Ver Todos os Usuários
+            </a>
+            <a href="{{ url_for('superadmin.novo_usuario') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Novo Usuário
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}
+
+{% block titulo %}Novo Curso - Admin{% endblock %}
+
+{% block admin_content %}
+        <div class="page-header">
+            <h1>Criar Novo Curso</h1>
+            <p>Preencha as informações básicas do seu novo curso</p>
+        </div>
+
+        <form method="POST" class="form-admin">
+            <div class="form-group">
+                <label for="titulo">Título do Curso *</label>
+                <input type="text" id="titulo" name="titulo" required class="form-control"
+                       placeholder="Ex: Cultivo de Hortaliças Orgânicas">
+            </div>
+
+            <div class="form-group">
+                <label for="descricao">Descrição *</label>
+                <textarea id="descricao" name="descricao" required class="form-control" rows="5"
+                          placeholder="Descreva o conteúdo e objetivos do curso"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="categoria">Categoria *</label>
+                    <input type="text" id="categoria" name="categoria" required class="form-control"
+                           placeholder="Ex: Horticultura">
+                </div>
+
+                <div class="form-group">
+                    <label for="nivel">Nível *</label>
+                    <select id="nivel" name="nivel" class="form-control">
+                        <option value="iniciante">Iniciante</option>
+                        <option value="intermediario">Intermediário</option>
+                        <option value="avancado">Avançado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="duracao_horas">Duração (horas) *</label>
+                <input type="number" id="duracao_horas" name="duracao_horas" required 
+                       class="form-control" min="1" placeholder="Ex: 20">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Criar Curso</button>
+                <a href="{{ url_for('admin.listar_cursos') }}" class="btn btn-outline">Cancelar</a>
+            </div>
+        </form>
+{% endblock %}

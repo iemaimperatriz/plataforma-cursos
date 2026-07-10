@@ -1,0 +1,96 @@
+{% extends "auth_base.html" %}
+
+{% block titulo %}Login - Campus Rural{% endblock %}
+
+{% block conteudo %}
+<a href="{{ url_for('public.index') }}" class="auth-back-link">
+    <i class="fas fa-arrow-left"></i>
+    Voltar para o site
+</a>
+
+<div class="auth-page">
+    <div class="auth-background"></div>
+    
+    <div class="auth-wrapper">
+        <!-- Banner à Esquerda -->
+        <div class="auth-banner">
+            <div class="auth-banner-content">
+                <div class="auth-banner-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1 class="auth-banner-title">Campus Rural</h1>
+                <p class="auth-banner-subtitle">Aprenda no seu ritmo, em qualquer lugar</p>
+                <ul class="auth-banner-features">
+                    <li>Cursos de qualidade</li>
+                    <li>Certificados profissionais</li>
+                    <li>Acesso 24/7</li>
+                    <li>Comunidade ativa</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Formulário à Direita -->
+        <div class="auth-container">
+            <div class="auth-box">
+                <!-- Cabeçalho -->
+                <div class="auth-header">
+                    <div class="auth-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <div class="auth-header-text">
+                        <h1>Bem-vindo de Volta</h1>
+                        <p class="auth-subtitle">Acesse sua conta para continuar aprendendo</p>
+                    </div>
+                </div>
+                
+                <!-- Formulário -->
+                <form method="POST" class="auth-form">
+                    <!-- Email -->
+                    <div class="form-group-auth">
+                        <label for="email" class="form-label-auth">
+                            <i class="fas fa-envelope"></i>
+                            Email
+                        </label>
+                        <input type="email" id="email" name="email" required 
+                               class="form-input-auth" placeholder="seu.email@exemplo.com">
+                    </div>
+                    
+                    <!-- Senha -->
+                    <div class="form-group-auth">
+                        <label for="senha" class="form-label-auth">
+                            <i class="fas fa-lock"></i>
+                            Senha
+                        </label>
+                        <input type="password" id="senha" name="senha" required 
+                               class="form-input-auth" placeholder="Digite sua senha">
+                    </div>
+                    
+                    <!-- Lembrar -->
+                    <div class="form-checkbox-auth">
+                        <input type="checkbox" id="lembrar" name="lembrar" class="checkbox-input">
+                        <label for="lembrar" class="checkbox-label">Lembrar-me neste dispositivo</label>
+                    </div>
+                    
+                    <!-- Botão -->
+                    <button type="submit" class="btn-auth btn-auth-primary">
+                        <i class="fas fa-arrow-right"></i>
+                        Entrar na Plataforma
+                    </button>
+                </form>
+                
+                <!-- Divisor -->
+                <div class="auth-divider">ou</div>
+                
+                <!-- Link para Registro -->
+                <div class="auth-footer">
+                    <p>Não tem conta?</p>
+                    <a href="{{ url_for('auth.registro') }}" class="auth-link-primary">
+                        <i class="fas fa-user-plus"></i>
+                        Crie uma conta agora
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

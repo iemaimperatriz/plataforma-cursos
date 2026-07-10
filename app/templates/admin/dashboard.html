@@ -1,0 +1,145 @@
+{% extends "admin_base.html" %}
+
+{% block titulo %}Admin - Dashboard{% endblock %}
+
+{% block css_extra %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css">
+{% endblock %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Dashboard Administrativo</h1>
+    <p>Gerencie sua plataforma de cursos</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-book"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_cursos }}</h3>
+            <p>Cursos</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_usuarios }}</h3>
+            <p>Usuários</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-check"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_inscricoes }}</h3>
+            <p>Inscrições</p>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos -->
+<div class="dashboard-section">
+    <h2><i class="fas fa-chart-bar"></i> Estatísticas</h2>
+    
+    <div class="charts-grid">
+        <div class="chart-container">
+            <h3>Cursos por Categoria</h3>
+            <canvas id="chartCategorias"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>Inscritos por Curso</h3>
+            <canvas id="chartInscritos"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-actions">
+    <a href="{{ url_for('admin.novo_curso') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Criar Novo Curso</a>
+    <a href="{{ url_for('admin.listar_cursos') }}" class="btn btn-secondary"><i class="fas fa-list"></i> Ver Todos os Cursos</a>
+</div>
+{% endblock %}
+
+{% block js_extra %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Dados dos gráficos
+    const cursosPorCategoria = {{ cursos_por_categoria | tojson }};
+    const inscritorPorCurso = {{ inscritos_por_curso | tojson }};
+    
+    // Gráfico: Cursos por Categoria
+    if (cursosPorCategoria.categorias.length > 0) {
+        const ctxCategorias = document.getElementById('chartCategorias').getContext('2d');
+        new Chart(ctxCategorias, {
+            type: 'doughnut',
+            data: {
+                labels: cursosPorCategoria.categorias,
+                datasets: [{
+                    data: cursosPorCategoria.totais,
+                    backgroundColor: [
+                        '#2E7D32',
+                        '#4CAF50',
+                        '#81C784',
+                        '#C8E6C9',
+                        '#A5D6A7',
+                        '#66BB6A'
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Gráfico: Inscritos por Curso
+    if (inscritorPorCurso.cursos.length > 0) {
+        const ctxInscritos = document.getElementById('chartInscritos').getContext('2d');
+        new Chart(ctxInscritos, {
+            type: 'bar',
+            data: {
+                labels: inscritorPorCurso.cursos,
+                datasets: [{
+                    label: 'Inscritos',
+                    data: inscritorPorCurso.totais,
+                    backgroundColor: '#4CAF50',
+                    borderColor: '#2E7D32',
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                indexAxis: inscritorPorCurso.cursos.length > 3 ? 'y' : 'x',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

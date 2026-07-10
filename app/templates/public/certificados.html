@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus Certificados - Campus Rural{% endblock %}
+
+{% block conteudo %}
+<div class="container">
+    <div class="certificados-header">
+        <h1><i class="fas fa-trophy"></i> Meus Certificados</h1>
+        <p>Confira todos os certificados de cursos que você concluiu</p>
+    </div>
+
+    {% if certificados %}
+        <div class="certificados-grid">
+            {% for certificado in certificados %}
+                <div class="certificado-card">
+                    <div class="certificado-header">
+                        <div class="certificado-icon"><i class="fas fa-certificate"></i></div>
+                        <div class="certificado-badge"><i class="fas fa-check"></i> Validado</div>
+                    </div>
+                    <div class="certificado-body">
+                        <h3 class="certificado-curso">{{ certificado.curso.titulo }}</h3>
+                        <p class="certificado-aluno">
+                            <strong>Emitido para:</strong> {{ certificado.usuario.nome }}
+                        </p>
+                        <div class="certificado-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Número:</span>
+                                <span class="meta-valor">{{ certificado.numero_certificado }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Data de Emissão:</span>
+                                <span class="meta-valor">{{ certificado.data_emissao.strftime('%d/%m/%Y') }}</span>
+                            </div>
+                        </div>
+                        <div class="certificado-duracao">
+                            <i class="fas fa-hourglass-end"></i> {{ certificado.curso.duracao_horas }} horas
+                        </div>
+                    </div>
+                    <div class="certificado-footer">
+                        <div class="botoes-certificado">
+                            <a href="{{ url_for('public.baixar_certificado', cert_id=certificado.id) }}?view=true" 
+                               class="btn btn-primary" target="_blank" title="Abrir em nova aba">
+                                <i class="fas fa-eye"></i> Visualizar
+                            </a>
+                            <a href="{{ url_for('public.baixar_certificado', cert_id=certificado.id) }}" 
+                               class="btn btn-secondary" download="Certificado_{{ certificado.numero_certificado }}.pdf"
+                               title="Baixar arquivo">
+                                <i class="fas fa-download"></i> Baixar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="certificados-resumo">
+            <div class="resumo-box">
+                <span class="resumo-numero">{{ certificados|length }}</span>
+                <span class="resumo-texto">Certificado(s) Obtido(s)</span>
+            </div>
+        </div>
+    {% else %}
+        <div class="mensagem-vazia">
+            <div class="vazia-icon"><i class="fas fa-graduation-cap"></i></div>
+            <p class="vazia-texto">Você ainda não tem certificados.</p>
+            <p class="vazia-subtexto">Termine seus cursos para obter certificados de conclusão!</p>
+            <a href="{{ url_for('public.meus_cursos') }}" class="btn btn-primary">Ir para Meus Cursos</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.certificados-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--cor-primaria);
+}
+
+.certificados-header h1 {
+    font-size: 2.5em;
+    color: var(--cor-primaria);
+    margin-bottom: 10px;
+}
+
+.certificados-header p {
+    font-size: 1.1em;
+    color: var(--cor-secundaria);
+}
+
+.certificados-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.certificado-card {
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.certificado-card:hover {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 8px 16px rgba(46, 125, 50, 0.2);
+    transform: translateY(-5px);
+}
+
+.certificado-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.certificado-icon {
+    font-size: 2.5em;
+}
+
+.certificado-badge {
+    background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-secundaria) 100%);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.certificado-body {
+    flex-grow: 1;
+    margin-bottom: 15px;
+}
+
+.certificado-curso {
+    font-size: 1.3em;
+    color: var(--cor-primaria);
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.certificado-aluno {
+    color: #666;
+    margin-bottom: 12px;
+    font-size: 0.95em;
+}
+
+.certificado-meta {
+    background: #f5f5f5;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.meta-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+}
+
+.meta-item:last-child {
+    margin-bottom: 0;
+}
+
+.meta-label {
+    color: #666;
+    font-weight: 500;
+}
+
+.meta-valor {
+    color: var(--cor-primaria);
+    font-weight: bold;
+}
+
+.certificado-duracao {
+    color: #888;
+    font-size: 0.9em;
+    padding-top: 8px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.certificado-arquivo {
+    color: #555;
+    font-size: 0.85em;
+    margin-top: 10px;
+    padding: 8px;
+    background: #f9f9f9;
+    border-left: 3px solid var(--cor-primaria);
+    border-radius: 4px;
+    word-break: break-all;
+}
+
+.certificado-arquivo code {
+    background: white;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    color: var(--cor-primaria);
+    font-weight: 500;
+}
+
+.certificado-footer {
+    margin-top: auto;
+}
+
+.botoes-certificado {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.botoes-certificado .btn {
+    padding: 12px 16px !important;
+    text-align: center;
+    font-size: 0.95em !important;
+    margin: 0 !important;
+}
+
+.btn-secondary {
+    background: #f0f0f0 !important;
+    color: #333 !important;
+    border: 1px solid #ddd !important;
+}
+
+.btn-secondary:hover {
+    background: #e0e0e0 !important;
+    border-color: #999 !important;
+}
+
+.certificados-resumo {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 2px solid #e0e0e0;
+}
+
+.resumo-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.resumo-numero {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: var(--cor-primaria);
+}
+
+.resumo-texto {
+    color: #666;
+    font-size: 1.1em;
+}
+
+.vazia-icon {
+    font-size: 4em;
+    margin-bottom: 20px;
+}
+
+.vazia-texto {
+    font-size: 1.3em;
+    color: var(--cor-primaria);
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.vazia-subtexto {
+    color: #666;
+    margin-bottom: 20px;
+    font-size: 1.1em;
+}
+
+@media (max-width: 768px) {
+    .certificados-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .certificados-header h1 {
+        font-size: 2em;
+    }
+
+    .certificado-curso {
+        font-size: 1.1em;
+    }
+}
+</style>
+{% endblock %}
